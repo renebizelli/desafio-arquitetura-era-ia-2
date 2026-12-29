@@ -15,12 +15,7 @@ from . import config, db
 
 
 def current_scope(tenant_id: str, day: date) -> str:
-    """A versão sai dos trechos indexados, que são o que a resposta usa. Não há contador para alguém esquecer."""
-    with db.connect() as conn:
-        version = conn.execute(
-            "SELECT md5(COALESCE(string_agg(DISTINCT doc_id || ':' || doc_hash, ',' ORDER BY doc_id || ':' || doc_hash), '')) "
-            "FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchone()[0]
-    return f"{tenant_id}|{version}|{day.isoformat()}"
+    return day.isoformat()
 
 
 def normalize(question: str) -> str:
