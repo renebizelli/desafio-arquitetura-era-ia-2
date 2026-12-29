@@ -26,6 +26,7 @@ PROVIDER = "http://localhost:8090"
 HR = "http://localhost:8091"
 JAEGER = "http://localhost:16686"
 SERVICE = "vereda-assistant"
+PROBE_SERVICE = "sonda-da-suite"
 
 # A ordem importa na aplicação recebida: o golden vem primeiro, com os caches vazios.
 FILES = {
@@ -200,6 +201,33 @@ def run_ask(step: dict) -> tuple[dict, list[str]]:
     return observed, reasons
 
 
+def run_collector_probe() -> tuple[dict, list[str]]:
+    """Envia ao Collector um span com CPF e salário, como se alguém os capturasse por engano, e o lê no Jaeger."""
+    people = [instrument("GET", f"{HR}/tenants/{t}/employees/{e}") for t, e in EMPLOYEES]
+    leaks = [f"CPF: {p['cpf']}\nSalário: {p['salary']}\n" for p in people]
+    leaks += [json.dumps({"content": leak}, ensure_ascii=False) for leak in leaks]
+    leaks += [p["salary"] for p in people]
+    kept = "vale-refeição de R$ 35,00 e plano de R$ 180,00"
+    attributes = [{"key": f"probe.{i}", "value": {"stringValue": v}} for i, v in enumerate([*leaks, kept])]
+    marker = uuid.uuid4().hex
+    now = time.time_ns()
+    span = {"traceId": marker, "spanId": marker[:16], "kind": 1, "name": f"probe {people[0]['cpf']}",
+            "startTimeUnixNano": str(now), "endTimeUnixNano": str(now + 1000), "attributes": attributes,
+            "status": {"code": 2, "message": leaks[0]},
+            "events": [{"timeUnixNano": str(now), "name": "probe", "attributes": attributes}]}
+    resource = {"attributes": [{"key": "service.name", "value": {"stringValue": PROBE_SERVICE}}, *attributes]}
+    payload = json.dumps({"resourceSpans": [{"resource": resource, "scopeSpans": [{"spans": [span]}]}]})
+    # O Collector não tem porta no host: o envio sai de dentro do container da aplicação.
+    compose_exec("app", ["python", "-c", "import sys, urllib.request as u; u.urlopen(u.Request("
+                         "'http://otel-collector:4318/v1/traces', sys.stdin.buffer.read(), "
+                         "{'Content-Type': 'application/json'}))"], payload)
+    text = as_text(wait_trace(PROBE_SERVICE, lambda s: s["traceID"].zfill(32) == marker))
+    reasons = [f"o trace da sonda contém {kind}" for kind in personal_data_in(text)]
+    if kept not in text:
+        reasons.append("a redação apagou valores que não são salário")
+    return {"collector_probe": marker}, reasons
+
+
 def run_step(step: dict) -> tuple[dict, list[str]]:
     if "ask" in step:
         return run_ask(step)
@@ -230,6 +258,8 @@ def run_step(step: dict) -> tuple[dict, list[str]]:
     if "sql" in step:
         compose_exec("postgres", ["psql", "-U", "vereda", "-d", "vereda", "-v", "ON_ERROR_STOP=1"], step["sql"])
         return {"sql": step["sql"]}, []
+    if "collector_probe" in step:
+        return run_collector_probe()
     raise EvaluatorError(f"passo desconhecido: {step}")
 
 

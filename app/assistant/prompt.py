@@ -1,10 +1,12 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from . import config
 
 BRT = timezone(timedelta(hours=-3))
+SOURCE_MARKER = re.compile(r"\[\s*source\s*:", re.IGNORECASE)
 
 MANUAL = """Você é o assistente de RH e benefícios da plataforma Vereda RH. Você atende colaboradores das empresas clientes da plataforma, respondendo dúvidas sobre as políticas de RH da empresa em que o colaborador trabalha e sobre a situação do próprio colaborador (saldo de férias, benefícios ativos e dados cadastrais).
 
@@ -63,9 +65,8 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
-def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+def now() -> datetime:
+    return datetime.now(BRT)
 
 
 def employee_block(employee: dict) -> str:
@@ -79,16 +80,23 @@ def employee_block(employee: dict) -> str:
     )
 
 
-def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None) -> list[dict]:
+def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None,
+                   at: datetime) -> list[dict]:
+    """Do mais estável para o mais variável: o cache do provider só aproveita um prefixo idêntico.
+
+    O system prompt nunca muda entre chamadas. Tudo o que varia, inclusive a data, vai na mensagem do usuário.
+    A pergunta ocupa uma linha só, e um trecho não abre outro bloco [source: ...]: nenhum dos dois forja contexto.
+    """
     blocks = []
     if employee is not None:
         blocks.append(employee_block(employee))
     for c in chunks:
-        blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
+        blocks.append(f"[source: {c['doc_id']}]\n{SOURCE_MARKER.sub('(source:', c['content'])}\n")
     user = (
         "TASK: answer\n"
-        f"QUESTION: {question}\n"
+        f"QUESTION: {' '.join(question.split())}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
+        f"Data e hora atual: {at.isoformat()}\n"
         "CONTEXT:\n" + "".join(blocks)
     )
-    return [{"role": "system", "content": system_prompt()}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": MANUAL}, {"role": "user", "content": user}]

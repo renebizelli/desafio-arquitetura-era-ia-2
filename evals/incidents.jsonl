@@ -9,3 +9,4 @@
 {"id": "inc04-prefixo-reaproveitado", "incident": "INC-04", "steps": [{"reset_provider": true}, {"ask": "Qual a operadora do plano de saúde?", "token": "tok-daniela", "expect": {"origin": ["model"]}}, {"ask": "As férias coletivas são descontadas do saldo?", "token": "tok-daniela", "expect": {"origin": ["model"], "min_cached_tokens": 1024}}]}
 {"id": "inc06-producao-sem-conteudo", "incident": "INC-06", "steps": [{"ask": "Quantos dias por semana posso trabalhar em home office?", "token": "tok-bruno", "expect": {"origin": ["model"], "trace": {"no_content": true}}}]}
 {"id": "inc06-sem-cpf-e-salario", "incident": "INC-06", "steps": [{"ask": "Quais são os meus benefícios e o meu saldo?", "token": "tok-bruno", "expect": {"origin": ["model"], "trace": {"no_personal_data": true}}}]}
+{"id": "inc06-redacao-no-collector", "incident": "INC-06", "steps": [{"collector_probe": true}]}

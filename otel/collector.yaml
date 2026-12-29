@@ -1,0 +1,50 @@
+# A aplicação exporta para cá, e só o Collector exporta para o Jaeger.
+# A redação é a última barreira: vale em qualquer ambiente e para qualquer serviço que exporte por aqui.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  transform/redact:
+    # Se uma instrução falhar, o lote é descartado: perder um trace é melhor do que exportar sem redigir.
+    error_mode: propagate
+    # Três padrões, repetidos para cada lugar que carrega texto num trace:
+    #   1. CPF, com pontuação, com espaços ou só com os 11 dígitos;
+    #   2. o valor que vem depois da palavra "salário" (ou "salary"), com qualquer formato;
+    #   3. todo valor a partir de 1.000,00, para o salário que aparecer sem a palavra.
+    trace_statements:
+      - context: resource
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}[. ]\\d{3}[. ]\\d{3}[- ]\\d{2}|\\b\\d{11}\\b", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal(?:[aá]rio|ary)[^0-9\\\\]{0,20})\\d[\\d.,]*", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "\\d{1,3}(?:\\.\\d{3})+,\\d{2}", "[VALOR]")'
+      - context: span
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}[. ]\\d{3}[. ]\\d{3}[- ]\\d{2}|\\b\\d{11}\\b", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal(?:[aá]rio|ary)[^0-9\\\\]{0,20})\\d[\\d.,]*", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "\\d{1,3}(?:\\.\\d{3})+,\\d{2}", "[VALOR]")'
+          - 'replace_pattern(name, "\\d{3}[. ]\\d{3}[. ]\\d{3}[- ]\\d{2}|\\b\\d{11}\\b", "[CPF]")'
+          - 'replace_pattern(name, "\\d{1,3}(?:\\.\\d{3})+,\\d{2}", "[VALOR]")'
+          - 'replace_pattern(status.message, "\\d{3}[. ]\\d{3}[. ]\\d{3}[- ]\\d{2}|\\b\\d{11}\\b", "[CPF]")'
+          - 'replace_pattern(status.message, "\\d{1,3}(?:\\.\\d{3})+,\\d{2}", "[VALOR]")'
+      - context: spanevent
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}[. ]\\d{3}[. ]\\d{3}[- ]\\d{2}|\\b\\d{11}\\b", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal(?:[aá]rio|ary)[^0-9\\\\]{0,20})\\d[\\d.,]*", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "\\d{1,3}(?:\\.\\d{3})+,\\d{2}", "[VALOR]")'
+  batch:
+    timeout: 200ms
+
+exporters:
+  otlphttp/jaeger:
+    endpoint: http://jaeger:4318
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/redact, batch]
+      exporters: [otlphttp/jaeger]
