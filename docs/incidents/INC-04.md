@@ -26,5 +26,6 @@ O relato mostra a subida em 12/08. O `app/CHANGELOG.md` registra nessa data: o a
 
 ## Correção
 
-- ADR: a escrever
+- ADR: [0003](../adr/0003-manter-o-prefixo-do-prompt-estavel.md)
+- Resumo: o system prompt é constante, e a data vai na mensagem do usuário.
 - Item da suíte: `inc04-prefixo-reaproveitado`.

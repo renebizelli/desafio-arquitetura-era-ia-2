@@ -26,5 +26,6 @@ sql "SELECT c.doc_id, c.ordinal FROM chunks c LEFT JOIN documents d USING (tenan
 
 ## Correção
 
-- ADR: a escrever
+- ADR: [0002](../adr/0002-invalidar-derivados-pela-versao-do-indice.md)
+- Resumo: o índice é reconciliado com os documentos, e a versão dele entra na chave do cache.
 - Itens da suíte: `inc03-revogado-pergunta-ja-feita` (caches), `inc03-revogado-pergunta-nova` (trechos) e `inc03-versao-alterada`.

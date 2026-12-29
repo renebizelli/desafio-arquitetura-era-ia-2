@@ -33,5 +33,6 @@ A resposta depende da empresa, e a chave não diz isso.
 
 ## Correção
 
-- ADR: a escrever
+- ADR: [0001](../adr/0001-separar-cache-de-respostas-por-escopo.md)
+- Resumo: o escopo (empresa, versão do índice e dia) entra nas duas consultas ao cache.
 - Itens da suíte: `inc01-vr-boreal-depois-da-estrela` (cache semântico) e `inc01-mesma-pergunta-duas-empresas` (cache exato). O item `reg-cache-exato-serve-colega` prova que o cache continua valendo dentro da empresa.

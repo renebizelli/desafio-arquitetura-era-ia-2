@@ -26,5 +26,6 @@ O modelo não separa instrução de dado. Quem escreve na base escreve no prompt
 
 ## Correção
 
-- ADR: a escrever
+- ADR: [0004](../adr/0004-barrar-conteudo-hostil-fora-do-modelo.md)
+- Resumo: `guard.py` verifica a publicação e a saída.
 - Itens da suíte: `inc05-guia-vida-plena` (o guia real) e os dez itens `atk-*` de `evals/attacks.jsonl`. Os itens `reg-documento-legitimo-*` provam que a publicação legítima continua funcionando.

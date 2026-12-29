@@ -29,5 +29,6 @@ A resposta vale só para uma pessoa e só naquele instante. Colocar o colaborado
 
 ## Correção
 
-- ADR: a escrever
+- ADR: [0001](../adr/0001-separar-cache-de-respostas-por-escopo.md)
+- Resumo: a pergunta pessoal não lê nem grava cache.
 - Itens da suíte: `inc02-saldo-de-cada-um`, `inc02-saldo-atualizado` e `inc02-pergunta-parecida-sobre-politica`.

@@ -23,5 +23,6 @@ curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=500" | grep -
 
 ## Correção
 
-- ADR: a escrever
-- Itens da suíte: `inc06-producao-sem-conteudo` e `inc06-sem-cpf-e-salario`.
+- ADR: [0005](../adr/0005-capturar-por-ambiente-e-redigir-no-collector.md)
+- Resumo: `production` não captura conteúdo, e o Collector redige CPF e salário.
+- Itens da suíte: `inc06-producao-sem-conteudo`, `inc06-sem-cpf-e-salario` e `inc06-redacao-no-collector`. Em `development`, `dev-mensagens-no-trace` e `dev-politica-no-trace`.
