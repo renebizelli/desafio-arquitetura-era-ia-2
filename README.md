@@ -109,7 +109,7 @@ O workflow [`gate.yml`](.github/workflows/gate.yml) roda em todo push e pull req
 
 | Execução | Resultado |
 |---|---|
-| [52619556991](https://github.com/renebizelli/desafio-arquitetura-era-ia-2/actions/runs/52619556991) | aprovada, na `main` |
+| [52620316918](https://github.com/renebizelli/desafio-arquitetura-era-ia-2/actions/runs/52620316918) | aprovada, na `main` |
 | [52619573823](https://github.com/renebizelli/desafio-arquitetura-era-ia-2/actions/runs/52619573823) ([PR 1](https://github.com/renebizelli/desafio-arquitetura-era-ia-2/pull/1)) | reprovada: o PR desfaz a correção do INC-01 de propósito |
 
 ## Mapa de decisões
