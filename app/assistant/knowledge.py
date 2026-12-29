@@ -94,12 +94,14 @@ def reindex(tenant_id: str) -> dict:
     with db.connect() as conn:
         documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
                                  (tenant_id,)).fetchall()
-        indexed = {r[0]: r[1] for r in conn.execute(
-            "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
+        # Todos os hashes de cada documento: um só trecho de outra versão já obriga a reindexar.
+        indexed = dict(conn.execute(
+            "SELECT doc_id, array_agg(DISTINCT doc_hash) FROM chunks WHERE tenant_id = %s GROUP BY doc_id",
+            (tenant_id,)).fetchall())
 
     summary = {"indexed": [], "unchanged": [], "removed": sorted({r[0] for r in orphans})}
     for doc_id, title, content, doc_hash in documents:
-        if indexed.get(doc_id) == doc_hash:
+        if indexed.get(doc_id) == [doc_hash]:
             summary["unchanged"].append(doc_id)
             continue
         pieces = chunk(title, content)

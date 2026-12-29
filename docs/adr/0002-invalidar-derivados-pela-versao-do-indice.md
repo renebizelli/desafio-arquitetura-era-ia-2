@@ -20,7 +20,7 @@ A base tem dois derivados: os trechos (`chunks`) e as respostas guardadas. A rem
 
 Opção 4, com limpeza na mesma transação.
 
-- **Reconciliação:** `knowledge.reindex` apaga os trechos sem documento, troca os trechos dos documentos alterados e pula os demais. Rodar de novo não muda nada. A remoção vem primeiro e não chama o provider: uma falha de embedding não mantém um documento revogado no ar.
+- **Reconciliação:** `knowledge.reindex` apaga os trechos sem documento, troca os trechos dos documentos alterados e pula os demais. Um documento só é pulado quando todos os trechos dele têm o hash atual. Rodar de novo não muda nada. A remoção vem primeiro e não chama o provider: uma falha de embedding não mantém um documento revogado no ar.
 - **Versão:** é um hash dos pares `doc_id:doc_hash` que estão em `chunks`. Ela é calculada, e não mantida: não existe contador para alguém esquecer. Ela sai de `chunks`, e não de `documents`, porque a resposta usa os trechos.
 - **Limpeza:** a transação que muda o índice apaga as respostas da empresa (`cache.purge`).
 
